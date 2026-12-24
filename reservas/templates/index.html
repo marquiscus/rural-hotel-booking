@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1>Hotel rural · Reservas</h1>
+<p class="subtitulo">Elige cómo quieres acceder</p>
+<div class="bloques" style="text-align: center;">
+  <section class="bloque">
+    <h2>Propietario</h2>
+    {% if user.is_authenticated %}
+      <a class="boton principal boton-inicio" href="{% url 'habitaciones' %}">Habitaciones</a>
+      <a class="boton principal boton-inicio" href="{% url 'reservas' %}">Reservas</a>
+    {% else %}
+      <a class="boton principal boton-inicio" href="{% url 'login' %}">Iniciar sesión</a>
+    {% endif %}
+  </section>
+  <section class="bloque">
+    <h2>Cliente</h2>
+    <a class="boton principal boton-inicio" href="{% url 'crear_reserva' %}">Nueva reserva</a>
+    <p class="nota">¿Ya tienes una reserva?</p>
+    <form method="post" action="{% url 'acceso' %}" class="en-fila">
+      {% csrf_token %}
+      <input name="codigo" placeholder="Código de reserva" required>
+      <button type="submit">Acceder</button>
+    </form>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

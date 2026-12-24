@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Habitaciones{% endblock %}
+{% block contenido %}
+<div class="panel-habitaciones">
+<div class="barra">
+  <h1>Habitaciones</h1>
+  <a class="boton principal" href="{% url 'crear_habitacion' %}">Nueva habitación</a>
+</div>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+{% if habitaciones %}
+  <form method="get" class="ordenar">
+    <label for="orden">Ordenar por</label>
+    <select id="orden" name="orden" onchange="this.form.submit()">
+      <option value="identificador" {% if orden == "identificador" %}selected{% endif %}>Identificador</option>
+      <option value="ocupantes" {% if orden == "ocupantes" %}selected{% endif %}>Máx. ocupantes</option>
+      <option value="precio" {% if orden == "precio" %}selected{% endif %}>Precio</option>
+    </select>
+    <noscript><button type="submit">Ordenar</button></noscript>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Id.</th><th>Descripción</th>
+        <th class="num">Máx. ocup.</th><th class="num">Precio/noche</th>
+        <th class="num">Recargo</th><th style="text-align: center;">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for habitacion in habitaciones %}
+      <tr>
+        <td>{{ habitacion.identificador }}</td>
+        <td>{{ habitacion.descripcion }}</td>
+        <td class="num">{{ habitacion.max_ocupantes }}</td>
+        <td class="num">{{ habitacion.precio_noche }} €</td>
+        <td class="num">{{ habitacion.recargo }} %</td>
+        <td class="acciones">
+          <a class="boton" style="color: #287a4b; flex: 1; text-align: center;"
+          href="{% url 'editar_habitacion' habitacion.id %}">Modificar</a>
+          <form method="post" style="flex: 1;"
+          action="{% url 'eliminar_habitacion' habitacion.id %}"
+            onsubmit="return confirm('¿Eliminar la habitación {{ habitacion.identificador }}? Esta acción no se puede deshacer.');">
+          {% csrf_token %}
+    <button type="submit" class="peligro" style="width: 100%;">Eliminar</button>
+</form>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="vacio">No hay habitaciones creadas. Pulsa <strong>Nueva habitación</strong> para añadir una.</p>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<form method="post">
+  {% csrf_token %}
+  {% if form.non_field_errors or formset.non_form_errors %}
+    <div class="error">
+      {{ form.non_field_errors }}
+      {{ formset.non_form_errors }}
+    </div>
+  {% endif %}
+
+  <div class="bloques">
+    <section class="bloque">
+      <h2>Cliente</h2>
+      {% for campo in form %}{% if campo.name == "nombre_cliente" or campo.name == "movil" %}
+        <div class="campo">
+          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+          {% if campo.errors %}<span class="error-campo">{{ campo.errors|join:" " }}</span>{% endif %}
+        </div>
+      {% endif %}{% endfor %}
+    </section>
+    <section class="bloque">
+      <h2>Fechas</h2>
+      {% for campo in form %}{% if campo.name == "fecha_entrada" or campo.name == "fecha_salida" %}
+        <div class="campo">
+          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+          {% if campo.errors %}<span class="error-campo">{{ campo.errors|join:" " }}</span>{% endif %}
+        </div>
+      {% endif %}{% endfor %}
+    </section>
+  </div>
+
+  <h2>Habitaciones</h2>
+  {{ formset.management_form }}
+  <table>
+    <thead>
+      <tr><th>Habitación</th><th class="num">Ocupantes</th>{% if reserva %}<th>Quitar</th>{% endif %}</tr>
+    </thead>
+    <tbody>
+      {% for f in formset %}
+      <tr>
+        <td>
+          {{ f.id }}{{ f.habitacion }}
+          {% if not forloop.first and not f.instance.pk %}
+            <small style="color: #7a887e;">(Opcional)</small>
+          {% endif %}
+          {% if f.habitacion.errors %}<span class="error-campo">{{ f.habitacion.errors|join:" " }}</span>{% endif %}
+        </td>
+        <td class="num">{{ f.num_ocupantes }}
+          {% if f.num_ocupantes.errors %}<span class="error-campo">{{ f.num_ocupantes.errors|join:" " }}</span>{% endif %}</td>
+        {% if reserva %}<td>{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="nota">
+    Selecciona las habitaciones que necesites y deja las demás vacías.
+  </p>
+
+  <div class="botones">
+    <button type="submit" class="principal">Confirmar reserva</button>
+    <a class="boton" href="{% if reserva %}{% url 'detalle_reserva' reserva.id %}{% else %}{% url 'home' %}{% endif %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

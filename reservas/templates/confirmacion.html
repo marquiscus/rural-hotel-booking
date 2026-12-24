@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Reserva confirmada{% endblock %}
+{% block contenido %}
+<div class="confirmacion">
+  <h1>{% if nueva %}Reserva confirmada{% else %}Reserva modificada{% endif %}</h1>
+  <p class="subtitulo">{{ reserva.nombre_cliente }} · {{ reserva.fecha_entrada|date:"d/m/Y" }} – {{ reserva.fecha_salida|date:"d/m/Y" }}</p>
+  <div class="bloque resumen">
+    <p class="etiqueta">Precio total</p>
+    <p class="cifra">{{ reserva.precio_total }} €</p>
+    {% if reserva.codigo %}
+      <p class="etiqueta">Código de tu reserva</p>
+      <p class="cifra">{{ reserva.codigo }}</p>
+    {% endif %}
+  </div>
+  {% if reserva.codigo %}
+    <p class="nota">Guarda este código para consultar, modificar o eliminar tu reserva.</p>
+  {% endif %}
+  <div class="botones centro">
+    <a class="boton principal" href="{% url 'detalle_reserva' reserva.id %}">Ver reserva</a>
+    <a class="boton" href="{% url 'home' %}">Inicio</a>
+  </div>
+</div>
+{% endblock %}

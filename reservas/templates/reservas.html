@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+{% block titulo %}Reservas{% endblock %}
+{% block contenido %}
+
+<div class="panel-habitaciones">
+
+  <div class="barra">
+    <h1>Reservas</h1>
+    <a class="boton principal" href="{% url 'crear_reserva' %}">Nueva reserva</a>
+  </div>
+
+  <form method="get" class="ordenar">
+    <label for="orden">Ordenar por</label>
+    <select name="orden" id="orden" onchange="this.form.submit()">
+      <option value="entrada" {% if orden == "entrada" %}selected{% endif %}>Fecha de entrada</option>
+      <option value="salida" {% if orden == "salida" %}selected{% endif %}>Fecha de salida</option>
+      <option value="nombre" {% if orden == "nombre" %}selected{% endif %}>Cliente</option>
+      <option value="movil" {% if orden == "movil" %}selected{% endif %}>Móvil</option>
+    </select>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Cliente</th>
+        <th>Móvil</th>
+        <th>Entrada</th>
+        <th>Salida</th>
+        <th class="num">Precio total</th>
+        <th class="centro-texto">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for reserva in reservas %}
+      <tr>
+        <td>{{ reserva.nombre_cliente }}</td>
+        <td>{{ reserva.movil }}</td>
+        <td>{{ reserva.fecha_entrada|date:"d/m/Y" }}</td>
+        <td>{{ reserva.fecha_salida|date:"d/m/Y" }}</td>
+        <td class="num">{{ reserva.precio_total }} €</td>
+        <td style="text-align: center;">
+          <a class="boton" href="{% url 'detalle_reserva' reserva.id %}">Ver detalle</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="centro-texto">No hay reservas.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</div>
+
+{% endblock %}
